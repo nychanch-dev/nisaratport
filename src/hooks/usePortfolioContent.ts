@@ -224,7 +224,10 @@ export function usePortfolioContent() {
   useEffect(() => {
     let active = true;
     fetch('/api/portfolio-videos')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        const ct = res.headers.get('content-type') || '';
+        return res.ok && ct.includes('application/json') ? res.json() : null;
+      })
       .then((data: { files?: PublicUploadedVideo[] } | null) => {
         if (active) {
           if (data && Array.isArray(data.files)) {

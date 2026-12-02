@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { ref as storageRef, uploadBytes } from 'firebase/storage';
 import {
   Check,
   Copy,
@@ -15,9 +16,10 @@ import {
 } from 'lucide-react';
 import { Lang } from '../data/portfolioData';
 import { SiteProfileData } from '../hooks/usePortfolioContent';
-import { db } from '../lib/firebase';
+import { db, storage } from '../lib/firebase';
 
 export interface UploadedInquiryAttachment {
+  storagePath: string;
   storedName: string;
   fileName: string;
   mimeType: string;
@@ -56,6 +58,23 @@ function formatAttachmentSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function buildSafeStoredName(originalName: string, mimeType: string): string {
+  const extFromMap =
+    Object.entries(EXT_TO_MIME).find(([, m]) => m === mimeType)?.[0] || '.bin';
+  const dotIdx = originalName.lastIndexOf('.');
+  const rawBase = dotIdx > 0 ? originalName.slice(0, dotIdx) : originalName;
+  const cleanBase =
+    rawBase
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 48) || 'attachment';
+  const suffix =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+  return `${Date.now()}_${suffix}_${cleanBase}${extFromMap}`;
 }
 
 interface ContactSectionProps {
@@ -150,6 +169,7 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
     setSubmitError(null);
     setUploadStatus(null);
     try {
+      const inquiryRef = doc(collection(db, 'inquiries'));
       const uploadedAttachments: UploadedInquiryAttachment[] = [];
 
       for (let i = 0; i < selectedFiles.length; i++) {
@@ -164,28 +184,23 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
             : `Uploading attachment (${i + 1}/${selectedFiles.length})...`
         );
 
-        const uploadRes = await fetch('/api/inquiry-attachment', {
-          method: 'POST',
-          headers: {
-            'Content-Type': mimeType,
-            'X-File-Name': encodeURIComponent(file.name),
+        const storedName = buildSafeStoredName(file.name, mimeType);
+        const storagePath = `inquiries/${inquiryRef.id}/${storedName}`;
+        const fileRef = storageRef(storage, storagePath);
+
+        await uploadBytes(fileRef, file, {
+          contentType: mimeType,
+          customMetadata: {
+            originalFileName: file.name.slice(0, 180),
           },
-          body: file,
         });
 
-        const uploadData = (await uploadRes.json().catch(() => ({}))) as Partial<
-          UploadedInquiryAttachment
-        > & { error?: string };
-
-        if (!uploadRes.ok || !uploadData.storedName) {
-          throw new Error(uploadData.error || `Failed to upload ${file.name}`);
-        }
-
         uploadedAttachments.push({
-          storedName: String(uploadData.storedName).slice(0, 180),
-          fileName: String(uploadData.fileName || file.name).slice(0, 180),
-          mimeType: String(uploadData.mimeType || mimeType).slice(0, 120),
-          size: Number(uploadData.size || file.size),
+          storagePath,
+          storedName,
+          fileName: file.name.slice(0, 180),
+          mimeType,
+          size: file.size,
         });
       }
 
@@ -205,19 +220,29 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
         inquiryPayload.attachments = uploadedAttachments;
       }
 
-      await addDoc(collection(db, 'inquiries'), inquiryPayload);
+      await setDoc(inquiryRef, inquiryPayload);
       setSubmitted(true);
       setSelectedFiles([]);
     } catch (err) {
       console.error('Failed to save inquiry:', err);
-      const detail = err instanceof Error ? err.message : '';
-      setSubmitError(
-        detail && detail !== 'Failed to fetch' && !detail.includes('PERMISSION_DENIED')
-          ? detail
-          : lang === 'th'
+      const rawMsg = err instanceof Error ? err.message : String(err || '');
+      if (
+        rawMsg.includes('storage/unauthorized') ||
+        rawMsg.includes('storage/bucket-not-found') ||
+        rawMsg.includes('storage/retry-limit-exceeded')
+      ) {
+        setSubmitError(
+          lang === 'th'
+            ? 'ยังไม่ได้เปิดใช้งานหรือตั้งค่า Firebase Storage Rules กรุณาเปิด Storage และใส่ Rules ใน Firebase Console'
+            : 'Firebase Storage is not enabled or storage.rules is not published in Firebase Console yet.'
+        );
+      } else {
+        setSubmitError(
+          lang === 'th'
             ? 'ไม่สามารถส่งข้อความเข้าระบบได้ในขณะนี้ กรุณาลองใหม่หรือส่งผ่านแอปอีเมลโดยตรง'
             : 'Unable to submit message right now. Please try again or use your email client directly.'
-      );
+        );
+      }
     } finally {
       setUploadStatus(null);
       setSubmitting(false);

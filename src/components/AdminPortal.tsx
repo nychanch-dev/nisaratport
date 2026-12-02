@@ -17,6 +17,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
+import { deleteObject, getDownloadURL, ref as storageRef } from 'firebase/storage';
 import {
   AlertCircle,
   ArrowLeft,
@@ -56,6 +57,7 @@ import {
   isPrimaryAdminUser,
   OperationType,
   PRIMARY_ADMIN_EMAIL,
+  storage,
 } from '../lib/firebase';
 import {
   publishClipsToProject,
@@ -74,6 +76,7 @@ type AdminTab = 'inquiries' | 'profile' | 'projects' | 'career';
 type InquiryStatus = 'new' | 'reviewed' | 'archived';
 
 interface InquiryAttachment {
+  storagePath?: string;
   storedName: string;
   fileName: string;
   mimeType: string;
@@ -364,6 +367,8 @@ export function AdminPortal({
                       typeof att.fileName === 'string'
                   )
                   .map((att) => ({
+                    storagePath:
+                      typeof att.storagePath === 'string' ? att.storagePath : undefined,
                     storedName: String(att.storedName),
                     fileName: String(att.fileName),
                     mimeType: String(att.mimeType || 'application/octet-stream'),
@@ -611,6 +616,19 @@ export function AdminPortal({
     setDownloadingFile(att.storedName);
     setActionError(null);
     try {
+      if (att.storagePath) {
+        const downloadUrl = await getDownloadURL(storageRef(storage, att.storagePath));
+        const anchor = document.createElement('a');
+        anchor.href = downloadUrl;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.download = att.fileName || att.storedName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        return;
+      }
+
       const idToken = await user.getIdToken();
       const res = await fetch(
         `/api/inquiry-attachment/${encodeURIComponent(att.storedName)}`,
@@ -647,16 +665,20 @@ export function AdminPortal({
       await deleteDoc(doc(db, 'inquiries', inquiry.id));
       if (user && inquiry.attachments && inquiry.attachments.length > 0) {
         const idToken = await user.getIdToken().catch(() => '');
-        if (idToken) {
-          await Promise.all(
-            inquiry.attachments.map((att) =>
-              fetch(`/api/inquiry-attachment/${encodeURIComponent(att.storedName)}`, {
+        await Promise.all(
+          inquiry.attachments.map(async (att) => {
+            if (att.storagePath) {
+              await deleteObject(storageRef(storage, att.storagePath)).catch(() => {});
+              return;
+            }
+            if (idToken) {
+              await fetch(`/api/inquiry-attachment/${encodeURIComponent(att.storedName)}`, {
                 method: 'DELETE',
                 headers: { Authorization: `Bearer ${idToken}` },
-              }).catch(() => {})
-            )
-          );
-        }
+              }).catch(() => {});
+            }
+          })
+        );
       }
       showToast(lang === 'th' ? 'ลบข้อความเรียบร้อย' : 'Inquiry deleted');
     } catch (err) {

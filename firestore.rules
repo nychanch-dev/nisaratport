@@ -157,7 +157,10 @@ service cloud.firestore {
     function isValidInquiryAttachment(att) {
       return att is map
         && att.keys().hasAll(['storedName', 'fileName', 'mimeType', 'size'])
-        && att.keys().hasOnly(['storedName', 'fileName', 'mimeType', 'size'])
+        && att.keys().hasOnly(['storagePath', 'storedName', 'fileName', 'mimeType', 'size'])
+        && (!('storagePath' in att)
+          || (isValidString(att.storagePath, 10, 300)
+            && att.storagePath.matches('^inquiries/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9_\\.\\-]+$')))
         && isValidString(att.storedName, 1, 180)
         && att.storedName.matches('^[a-zA-Z0-9_\\.\\-]+$')
         && isValidString(att.fileName, 1, 180)

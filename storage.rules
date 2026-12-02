@@ -1,0 +1,34 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny across the entire bucket
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'nychan.ch@gmail.com';
+    }
+
+    function isAllowedInquiryMimeType(contentType) {
+      return contentType is string
+        && contentType.matches('^(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.(wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation)|application/vnd\\.ms-(excel|powerpoint)|text/plain|image/(jpeg|png|webp))$');
+    }
+
+    // Contact form visitor attachments:
+    // Public visitors may upload new allowed documents/images (max 15 MB),
+    // while only the verified admin can read, download, or delete them.
+    match /inquiries/{inquiryId}/{fileName} {
+      allow read, delete: if isVerifiedAdmin();
+      allow create: if inquiryId.matches('^[a-zA-Z0-9_\\-]{8,64}$')
+        && fileName.matches('^[a-zA-Z0-9_\\.\\-]{1,180}$')
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024
+        && isAllowedInquiryMimeType(request.resource.contentType);
+      allow update: if false;
+    }
+  }
+}
