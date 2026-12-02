@@ -157,7 +157,11 @@ service cloud.firestore {
     function isValidInquiryAttachment(att) {
       return att is map
         && att.keys().hasAll(['storedName', 'fileName', 'mimeType', 'size'])
-        && att.keys().hasOnly(['storagePath', 'storedName', 'fileName', 'mimeType', 'size'])
+        && att.keys().hasOnly([
+          'fileId', 'chunkCount', 'storagePath', 'storedName', 'fileName', 'mimeType', 'size'
+        ])
+        && (!('fileId' in att) || isValidId(att.fileId))
+        && (!('chunkCount' in att) || (att.chunkCount is number && att.chunkCount >= 1 && att.chunkCount <= 12))
         && (!('storagePath' in att)
           || (isValidString(att.storagePath, 10, 300)
             && att.storagePath.matches('^inquiries/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9_\\.\\-]+$')))
@@ -168,6 +172,18 @@ service cloud.firestore {
         && att.size is number
         && att.size > 0
         && att.size <= 15728640;
+    }
+
+    function isValidInquiryChunk(data) {
+      return data.keys().hasAll(['fileId', 'chunkIndex', 'data', 'createdAt'])
+        && data.keys().hasOnly(['fileId', 'chunkIndex', 'data', 'createdAt'])
+        && isValidId(data.fileId)
+        && data.chunkIndex is number
+        && data.chunkIndex >= 0
+        && data.chunkIndex < 12
+        && isValidString(data.data, 1, 750000)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
     }
 
     function isValidContactInquiry(data) {
@@ -286,6 +302,18 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
       allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Attached file chunks under an inquiry (public create bound to parent inquiry, admin-only read/delete)
+    match /inquiries/{inquiryId}/chunks/{chunkId} {
+      allow get: if isValidId(inquiryId) && isValidId(chunkId) && isAdmin();
+      allow list: if isTokenAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidId(chunkId)
+        && exists(/databases/$(database)/documents/inquiries/$(inquiryId))
+        && isValidInquiryChunk(incoming());
+      allow update: if false;
+      allow delete: if isValidId(inquiryId) && isValidId(chunkId) && isAdmin();
     }
 
     // Authorized admin directory (managed by bootstrapped owner only)

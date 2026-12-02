@@ -10,14 +10,16 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
-import { deleteObject, getDownloadURL, ref as storageRef } from 'firebase/storage';
 import {
   AlertCircle,
   ArrowLeft,
@@ -57,7 +59,6 @@ import {
   isPrimaryAdminUser,
   OperationType,
   PRIMARY_ADMIN_EMAIL,
-  storage,
 } from '../lib/firebase';
 import {
   publishClipsToProject,
@@ -76,7 +77,8 @@ type AdminTab = 'inquiries' | 'profile' | 'projects' | 'career';
 type InquiryStatus = 'new' | 'reviewed' | 'archived';
 
 interface InquiryAttachment {
-  storagePath?: string;
+  fileId?: string;
+  chunkCount?: number;
   storedName: string;
   fileName: string;
   mimeType: string;
@@ -367,8 +369,8 @@ export function AdminPortal({
                       typeof att.fileName === 'string'
                   )
                   .map((att) => ({
-                    storagePath:
-                      typeof att.storagePath === 'string' ? att.storagePath : undefined,
+                    fileId: typeof att.fileId === 'string' ? att.fileId : undefined,
+                    chunkCount: typeof att.chunkCount === 'number' ? att.chunkCount : undefined,
                     storedName: String(att.storedName),
                     fileName: String(att.fileName),
                     mimeType: String(att.mimeType || 'application/octet-stream'),
@@ -611,21 +613,49 @@ export function AdminPortal({
     );
   };
 
-  const handleDownloadAttachment = async (att: InquiryAttachment) => {
+  const handleDownloadAttachment = async (att: InquiryAttachment, inquiryId: string) => {
     if (!user) return;
     setDownloadingFile(att.storedName);
     setActionError(null);
     try {
-      if (att.storagePath) {
-        const downloadUrl = await getDownloadURL(storageRef(storage, att.storagePath));
+      if (att.fileId) {
+        const chunkQuery = query(
+          collection(db, 'inquiries', inquiryId, 'chunks'),
+          where('fileId', '==', att.fileId)
+        );
+        const snap = await getDocs(chunkQuery);
+        if (snap.empty) {
+          throw new Error(
+            lang === 'th' ? 'ไม่พบไฟล์แนบในฐานข้อมูล' : 'Attachment chunks not found.'
+          );
+        }
+        const sortedChunks = snap.docs
+          .map((d) => ({
+            chunkIndex: Number(d.data().chunkIndex ?? 0),
+            data: String(d.data().data || ''),
+          }))
+          .sort((a, b) => a.chunkIndex - b.chunkIndex);
+
+        const byteArrays = sortedChunks.map((chunk) => {
+          const binaryStr = atob(chunk.data);
+          const bytes = new Uint8Array(binaryStr.length);
+          for (let i = 0; i < binaryStr.length; i++) {
+            bytes[i] = binaryStr.charCodeAt(i);
+          }
+          return bytes;
+        });
+
+        const blob = new Blob(byteArrays, {
+          type: att.mimeType || 'application/octet-stream',
+        });
+        const objectUrl = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
-        anchor.href = downloadUrl;
-        anchor.target = '_blank';
-        anchor.rel = 'noopener noreferrer';
+        anchor.href = objectUrl;
         anchor.download = att.fileName || att.storedName;
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
         return;
       }
 
@@ -662,23 +692,33 @@ export function AdminPortal({
   const handleDeleteInquiry = async (inquiry: InquiryItem) => {
     setActionError(null);
     try {
-      await deleteDoc(doc(db, 'inquiries', inquiry.id));
+      const chunksSnap = await getDocs(collection(db, 'inquiries', inquiry.id, 'chunks')).catch(
+        () => null
+      );
+      if (chunksSnap && !chunksSnap.empty) {
+        const batch = writeBatch(db);
+        chunksSnap.docs.forEach((d) => batch.delete(d.ref));
+        batch.delete(doc(db, 'inquiries', inquiry.id));
+        await batch.commit();
+      } else {
+        await deleteDoc(doc(db, 'inquiries', inquiry.id));
+      }
+
       if (user && inquiry.attachments && inquiry.attachments.length > 0) {
-        const idToken = await user.getIdToken().catch(() => '');
-        await Promise.all(
-          inquiry.attachments.map(async (att) => {
-            if (att.storagePath) {
-              await deleteObject(storageRef(storage, att.storagePath)).catch(() => {});
-              return;
-            }
-            if (idToken) {
-              await fetch(`/api/inquiry-attachment/${encodeURIComponent(att.storedName)}`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${idToken}` },
-              }).catch(() => {});
-            }
-          })
-        );
+        const legacyAttachments = inquiry.attachments.filter((att) => !att.fileId);
+        if (legacyAttachments.length > 0) {
+          const idToken = await user.getIdToken().catch(() => '');
+          if (idToken) {
+            await Promise.all(
+              legacyAttachments.map((att) =>
+                fetch(`/api/inquiry-attachment/${encodeURIComponent(att.storedName)}`, {
+                  method: 'DELETE',
+                  headers: { Authorization: `Bearer ${idToken}` },
+                }).catch(() => {})
+              )
+            );
+          }
+        }
       }
       showToast(lang === 'th' ? 'ลบข้อความเรียบร้อย' : 'Inquiry deleted');
     } catch (err) {
@@ -1601,7 +1641,7 @@ export function AdminPortal({
                                     key={att.storedName}
                                     type="button"
                                     disabled={isDownloading}
-                                    onClick={() => handleDownloadAttachment(att)}
+                                    onClick={() => handleDownloadAttachment(att, item.id)}
                                     className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold bg-orange-50 hover:bg-orange-100 text-[#0B1221] border border-orange-200 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
                                   >
                                     {isDownloading ? (

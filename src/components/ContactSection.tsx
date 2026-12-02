@@ -1,7 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { ref as storageRef, uploadBytes } from 'firebase/storage';
 import {
   Check,
   Copy,
@@ -16,10 +15,11 @@ import {
 } from 'lucide-react';
 import { Lang } from '../data/portfolioData';
 import { SiteProfileData } from '../hooks/usePortfolioContent';
-import { db, storage } from '../lib/firebase';
+import { db } from '../lib/firebase';
 
 export interface UploadedInquiryAttachment {
-  storagePath: string;
+  fileId: string;
+  chunkCount: number;
   storedName: string;
   fileName: string;
   mimeType: string;
@@ -27,7 +27,8 @@ export interface UploadedInquiryAttachment {
 }
 
 const MAX_ATTACHMENT_FILES = 3;
-const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+const CHUNK_BINARY_BYTES = 510000; // Multiple of 3 so base64 chunks stay cleanly <= 680 KB (< 1 MB Firestore limit)
 
 const EXT_TO_MIME: Record<string, string> = {
   '.pdf': 'application/pdf',
@@ -75,6 +76,25 @@ function buildSafeStoredName(originalName: string, mimeType: string): string {
       ? crypto.randomUUID().slice(0, 8)
       : Math.random().toString(36).slice(2, 10);
   return `${Date.now()}_${suffix}_${cleanBase}${extFromMap}`;
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + step));
+  }
+  return btoa(binary);
+}
+
+async function splitFileToBase64Chunks(file: File): Promise<string[]> {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const chunks: string[] = [];
+  for (let offset = 0; offset < bytes.length; offset += CHUNK_BINARY_BYTES) {
+    chunks.push(uint8ToBase64(bytes.subarray(offset, offset + CHUNK_BINARY_BYTES)));
+  }
+  return chunks;
 }
 
 interface ContactSectionProps {
@@ -136,8 +156,8 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
       if (file.size === 0 || file.size > MAX_ATTACHMENT_BYTES) {
         setSubmitError(
           lang === 'th'
-            ? `ไฟล์ "${file.name}" ต้องมีขนาดไม่เกิน 15 MB`
-            : `File "${file.name}" must be 15 MB or smaller.`
+            ? `ไฟล์ "${file.name}" ต้องมีขนาดไม่เกิน 5 MB`
+            : `File "${file.name}" must be 5 MB or smaller.`
         );
         continue;
       }
@@ -171,6 +191,7 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
     try {
       const inquiryRef = doc(collection(db, 'inquiries'));
       const uploadedAttachments: UploadedInquiryAttachment[] = [];
+      const chunkWriteJobs: { chunkDocId: string; fileId: string; chunkIndex: number; data: string }[] = [];
 
       for (let i = 0; i < selectedFiles.length; i++) {
         const file = selectedFiles[i];
@@ -180,23 +201,26 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
         }
         setUploadStatus(
           lang === 'th'
-            ? `กำลังอัปโหลดไฟล์แนบ (${i + 1}/${selectedFiles.length})...`
-            : `Uploading attachment (${i + 1}/${selectedFiles.length})...`
+            ? `กำลังเตรียมไฟล์แนบ (${i + 1}/${selectedFiles.length})...`
+            : `Preparing attachment (${i + 1}/${selectedFiles.length})...`
         );
 
+        const base64Chunks = await splitFileToBase64Chunks(file);
+        const fileId = `f_${Date.now()}_${i}`;
         const storedName = buildSafeStoredName(file.name, mimeType);
-        const storagePath = `inquiries/${inquiryRef.id}/${storedName}`;
-        const fileRef = storageRef(storage, storagePath);
 
-        await uploadBytes(fileRef, file, {
-          contentType: mimeType,
-          customMetadata: {
-            originalFileName: file.name.slice(0, 180),
-          },
+        base64Chunks.forEach((chunkData, chunkIdx) => {
+          chunkWriteJobs.push({
+            chunkDocId: `${fileId}_${chunkIdx}`,
+            fileId,
+            chunkIndex: chunkIdx,
+            data: chunkData,
+          });
         });
 
         uploadedAttachments.push({
-          storagePath,
+          fileId,
+          chunkCount: base64Chunks.length,
           storedName,
           fileName: file.name.slice(0, 180),
           mimeType,
@@ -204,7 +228,6 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
         });
       }
 
-      setUploadStatus(null);
       const inquiryPayload: Record<string, unknown> = {
         name: cleanName,
         company: cleanCompany,
@@ -220,29 +243,41 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
         inquiryPayload.attachments = uploadedAttachments;
       }
 
+      setUploadStatus(
+        chunkWriteJobs.length > 0
+          ? lang === 'th'
+            ? `กำลังอัปโหลดไฟล์แนบ (0/${chunkWriteJobs.length})...`
+            : `Uploading attachments (0/${chunkWriteJobs.length})...`
+          : null
+      );
+
       await setDoc(inquiryRef, inquiryPayload);
+
+      for (let idx = 0; idx < chunkWriteJobs.length; idx++) {
+        const job = chunkWriteJobs[idx];
+        setUploadStatus(
+          lang === 'th'
+            ? `กำลังอัปโหลดไฟล์แนบ (${idx + 1}/${chunkWriteJobs.length})...`
+            : `Uploading attachments (${idx + 1}/${chunkWriteJobs.length})...`
+        );
+        await setDoc(doc(db, 'inquiries', inquiryRef.id, 'chunks', job.chunkDocId), {
+          fileId: job.fileId,
+          chunkIndex: job.chunkIndex,
+          data: job.data,
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      setUploadStatus(null);
       setSubmitted(true);
       setSelectedFiles([]);
     } catch (err) {
       console.error('Failed to save inquiry:', err);
-      const rawMsg = err instanceof Error ? err.message : String(err || '');
-      if (
-        rawMsg.includes('storage/unauthorized') ||
-        rawMsg.includes('storage/bucket-not-found') ||
-        rawMsg.includes('storage/retry-limit-exceeded')
-      ) {
-        setSubmitError(
-          lang === 'th'
-            ? 'ยังไม่ได้เปิดใช้งานหรือตั้งค่า Firebase Storage Rules กรุณาเปิด Storage และใส่ Rules ใน Firebase Console'
-            : 'Firebase Storage is not enabled or storage.rules is not published in Firebase Console yet.'
-        );
-      } else {
-        setSubmitError(
-          lang === 'th'
-            ? 'ไม่สามารถส่งข้อความเข้าระบบได้ในขณะนี้ กรุณาลองใหม่หรือส่งผ่านแอปอีเมลโดยตรง'
-            : 'Unable to submit message right now. Please try again or use your email client directly.'
-        );
-      }
+      setSubmitError(
+        lang === 'th'
+          ? 'ไม่สามารถส่งข้อความเข้าระบบได้ในขณะนี้ กรุณาลองใหม่หรือส่งผ่านแอปอีเมลโดยตรง'
+          : 'Unable to submit message right now. Please try again or use your email client directly.'
+      );
     } finally {
       setUploadStatus(null);
       setSubmitting(false);
@@ -446,8 +481,8 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
                       className="block text-xs font-medium text-slate-300"
                     >
                       {lang === 'th'
-                        ? 'แนบเอกสาร / ไฟล์ประกอบ (ไม่เกิน 3 ไฟล์, ไฟล์ละไม่เกิน 15 MB)'
-                        : 'Attach Documents / Briefs (up to 3 files, max 15 MB each)'}
+                        ? 'แนบเอกสาร / ไฟล์ประกอบ (ไม่เกิน 3 ไฟล์, ไฟล์ละไม่เกิน 5 MB)'
+                        : 'Attach Documents / Briefs (up to 3 files, max 5 MB each)'}
                     </label>
                     <span className="text-[11px] text-slate-400">
                       PDF, Word, Excel, PPT, Image
