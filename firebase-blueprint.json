@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Public executive profile settings editable by the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "nameTh": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortBrand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "roleTh": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "roleEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "headlineTh": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "headlineEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "leadTh": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "leadEn": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "locationTh": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locationEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "currentCompany": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "currentRole": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "currentPeriod": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "portrait": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "cvPdf": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nameTh",
+        "nameEn",
+        "shortBrand",
+        "roleTh",
+        "roleEn",
+        "headlineTh",
+        "headlineEn",
+        "leadTh",
+        "leadEn",
+        "locationTh",
+        "locationEn",
+        "phone",
+        "email",
+        "address",
+        "currentCompany",
+        "currentRole",
+        "currentPeriod",
+        "portrait",
+        "cvPdf",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Case study or visual showcase item displayed in the portfolio bento grid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "order": { "type": "number" },
+        "category": { "type": "string", "enum": ["product", "branding", "campaigns", "events"] },
+        "categoryLabelTh": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "categoryLabelEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "client": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "titleTh": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "summaryTh": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "summaryEn": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "impactTh": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "impactEn": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "coverImage": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "coverType": { "type": "string", "enum": ["image", "video"] },
+        "coverPoster": { "type": "string", "maxLength": 1500 },
+        "gridSpan": { "type": "string", "enum": ["featured", "tall", "standard"] },
+        "isPublished": { "type": "boolean" },
+        "images": { "type": "array" },
+        "deliverables": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "index",
+        "order",
+        "category",
+        "categoryLabelTh",
+        "categoryLabelEn",
+        "client",
+        "year",
+        "titleTh",
+        "titleEn",
+        "summaryTh",
+        "summaryEn",
+        "impactTh",
+        "impactEn",
+        "coverImage",
+        "coverType",
+        "gridSpan",
+        "isPublished",
+        "images",
+        "deliverables",
+        "updatedAt"
+      ]
+    },
+    "CareerMilestone": {
+      "title": "CareerMilestone",
+      "description": "Career timeline milestone entry editable by the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "order": { "type": "number" },
+        "period": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "roleTh": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "roleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "focus": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "summaryTh": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "summaryEn": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "highlightsTh": { "type": "array" },
+        "highlightsEn": { "type": "array" },
+        "isCurrent": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "index",
+        "order",
+        "period",
+        "company",
+        "roleTh",
+        "roleEn",
+        "focus",
+        "summaryTh",
+        "summaryEn",
+        "highlightsTh",
+        "highlightsEn",
+        "isCurrent",
+        "isPublished",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Private visitor inquiry submitted via the public contact form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "company": { "type": "string", "maxLength": 160 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "lang": { "type": "string", "enum": ["en", "th"] },
+        "status": { "type": "string", "enum": ["new", "reviewed", "archived"] },
+        "adminNote": { "type": "string", "maxLength": 1000 },
+        "attachments": {
+          "type": "array",
+          "description": "Optional attached documents or images uploaded with the inquiry (max 3)."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "message", "lang", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record granting backend portal access.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Public portfolio site settings (profile document)."
+    },
+    "/portfolio_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Portfolio visual case studies and order/visibility metadata."
+    },
+    "/career_milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/CareerMilestone" },
+      "description": "Career history milestones managed from the admin portal."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Contact form submissions; write-only for public, full management for verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin directory managed exclusively by the bootstrapped owner account."
+    }
+  }
+}

@@ -1,0 +1,300 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isTokenAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'nychan.ch@gmail.com';
+    }
+
+    function isAdmin() {
+      return isTokenAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'nameTh', 'nameEn', 'shortBrand', 'roleTh', 'roleEn',
+          'headlineTh', 'headlineEn', 'leadTh', 'leadEn',
+          'locationTh', 'locationEn', 'phone', 'email', 'address',
+          'currentCompany', 'currentRole', 'currentPeriod',
+          'portrait', 'cvPdf', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'nameTh', 'nameEn', 'shortBrand', 'roleTh', 'roleEn',
+          'headlineTh', 'headlineEn', 'leadTh', 'leadEn',
+          'locationTh', 'locationEn', 'phone', 'email', 'address',
+          'currentCompany', 'currentRole', 'currentPeriod',
+          'portrait', 'cvPdf', 'updatedAt'
+        ])
+        && isValidString(data.nameTh, 1, 120)
+        && isValidString(data.nameEn, 1, 120)
+        && isValidString(data.shortBrand, 1, 80)
+        && isValidString(data.roleTh, 1, 200)
+        && isValidString(data.roleEn, 1, 200)
+        && isValidString(data.headlineTh, 1, 240)
+        && isValidString(data.headlineEn, 1, 240)
+        && isValidString(data.leadTh, 1, 600)
+        && isValidString(data.leadEn, 1, 600)
+        && isValidString(data.locationTh, 1, 120)
+        && isValidString(data.locationEn, 1, 120)
+        && isValidString(data.phone, 6, 32)
+        && isValidString(data.email, 5, 160)
+        && isValidString(data.address, 1, 300)
+        && isValidString(data.currentCompany, 1, 160)
+        && isValidString(data.currentRole, 1, 160)
+        && isValidString(data.currentPeriod, 1, 80)
+        && isValidString(data.portrait, 1, 1500)
+        && isValidString(data.cvPdf, 1, 1500)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPortfolioProject(data, docId) {
+      return data.keys().hasAll([
+          'id', 'index', 'order', 'category', 'categoryLabelTh', 'categoryLabelEn',
+          'client', 'year', 'titleTh', 'titleEn', 'summaryTh', 'summaryEn',
+          'impactTh', 'impactEn', 'coverImage', 'coverType', 'gridSpan',
+          'isPublished', 'images', 'deliverables', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'index', 'order', 'category', 'categoryLabelTh', 'categoryLabelEn',
+          'client', 'year', 'titleTh', 'titleEn', 'summaryTh', 'summaryEn',
+          'impactTh', 'impactEn', 'coverImage', 'coverType', 'coverPoster', 'gridSpan',
+          'isPublished', 'images', 'deliverables', 'updatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && isValidString(data.index, 1, 8)
+        && data.order is number
+        && data.category in ['product', 'branding', 'campaigns', 'events']
+        && isValidString(data.categoryLabelTh, 1, 120)
+        && isValidString(data.categoryLabelEn, 1, 120)
+        && isValidString(data.client, 1, 120)
+        && isValidString(data.year, 4, 16)
+        && isValidString(data.titleTh, 1, 240)
+        && isValidString(data.titleEn, 1, 240)
+        && isValidString(data.summaryTh, 1, 1200)
+        && isValidString(data.summaryEn, 1, 1200)
+        && isValidString(data.impactTh, 1, 300)
+        && isValidString(data.impactEn, 1, 300)
+        && isValidString(data.coverImage, 1, 1500)
+        && data.coverType in ['image', 'video']
+        && (!('coverPoster' in data) || isValidString(data.coverPoster, 0, 1500))
+        && data.gridSpan in ['featured', 'tall', 'standard']
+        && data.isPublished is bool
+        && data.images is list
+        && data.images.size() <= 20
+        && (data.images.size() == 0 || data.images[0] is map)
+        && data.deliverables is list
+        && data.deliverables.size() <= 10
+        && (data.deliverables.size() == 0 || data.deliverables[0] is map)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCareerMilestone(data, docId) {
+      return data.keys().hasAll([
+          'id', 'index', 'order', 'period', 'company', 'roleTh', 'roleEn',
+          'focus', 'summaryTh', 'summaryEn', 'highlightsTh', 'highlightsEn',
+          'isCurrent', 'isPublished', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'index', 'order', 'period', 'company', 'roleTh', 'roleEn',
+          'focus', 'summaryTh', 'summaryEn', 'highlightsTh', 'highlightsEn',
+          'isCurrent', 'isPublished', 'updatedAt'
+        ])
+        && data.id == docId
+        && isValidId(data.id)
+        && isValidString(data.index, 1, 8)
+        && data.order is number
+        && isValidString(data.period, 1, 80)
+        && isValidString(data.company, 1, 160)
+        && isValidString(data.roleTh, 1, 160)
+        && isValidString(data.roleEn, 1, 160)
+        && isValidString(data.focus, 1, 240)
+        && isValidString(data.summaryTh, 1, 800)
+        && isValidString(data.summaryEn, 1, 800)
+        && data.highlightsTh is list
+        && data.highlightsTh.size() <= 10
+        && (data.highlightsTh.size() == 0 || data.highlightsTh[0] is string)
+        && data.highlightsEn is list
+        && data.highlightsEn.size() <= 10
+        && (data.highlightsEn.size() == 0 || data.highlightsEn[0] is string)
+        && data.isCurrent is bool
+        && data.isPublished is bool
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInquiryAttachment(att) {
+      return att is map
+        && att.keys().hasAll(['storedName', 'fileName', 'mimeType', 'size'])
+        && att.keys().hasOnly(['storedName', 'fileName', 'mimeType', 'size'])
+        && isValidString(att.storedName, 1, 180)
+        && att.storedName.matches('^[a-zA-Z0-9_\\.\\-]+$')
+        && isValidString(att.fileName, 1, 180)
+        && isValidString(att.mimeType, 3, 120)
+        && att.size is number
+        && att.size > 0
+        && att.size <= 15728640;
+    }
+
+    function isValidContactInquiry(data) {
+      return data.keys().hasAll(['name', 'message', 'lang', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'company', 'contactEmail', 'message', 'lang',
+          'status', 'adminNote', 'attachments', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.name, 1, 120)
+        && (!('company' in data) || isValidString(data.company, 0, 160))
+        && (!('contactEmail' in data) || isValidString(data.contactEmail, 0, 160))
+        && isValidString(data.message, 1, 2000)
+        && data.lang in ['en', 'th']
+        && data.status in ['new', 'reviewed', 'archived']
+        && (!('adminNote' in data) || isValidString(data.adminNote, 0, 1000))
+        && (!('attachments' in data)
+          || (data.attachments is list
+            && data.attachments.size() <= 3
+            && (data.attachments.size() == 0 || isValidInquiryAttachment(data.attachments[0]))))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && isValidString(data.email, 5, 160)
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Connection validation document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Public portfolio profile settings
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'profile';
+      allow list: if isTokenAdmin();
+      allow create: if isValidId(settingId)
+        && settingId == 'profile'
+        && isAdmin()
+        && isValidSiteProfile(incoming());
+      allow update: if isValidId(settingId)
+        && settingId == 'profile'
+        && isAdmin()
+        && isValidSiteProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameTh', 'nameEn', 'shortBrand', 'roleTh', 'roleEn',
+          'headlineTh', 'headlineEn', 'leadTh', 'leadEn',
+          'locationTh', 'locationEn', 'phone', 'email', 'address',
+          'currentCompany', 'currentRole', 'currentPeriod',
+          'portrait', 'cvPdf', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Portfolio projects (public reads published only; admins read/write all)
+    match /portfolio_projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isTokenAdmin();
+      allow create: if isValidId(projectId)
+        && isAdmin()
+        && isValidPortfolioProject(incoming(), projectId);
+      allow update: if isValidId(projectId)
+        && isAdmin()
+        && isValidPortfolioProject(incoming(), projectId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'index', 'order', 'category', 'categoryLabelTh', 'categoryLabelEn',
+          'client', 'year', 'titleTh', 'titleEn', 'summaryTh', 'summaryEn',
+          'impactTh', 'impactEn', 'coverImage', 'coverType', 'coverPoster', 'gridSpan',
+          'isPublished', 'images', 'deliverables', 'updatedAt'
+        ]);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Career timeline milestones (public reads published only; admins read/write all)
+    match /career_milestones/{milestoneId} {
+      allow get: if isValidId(milestoneId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isTokenAdmin();
+      allow create: if isValidId(milestoneId)
+        && isAdmin()
+        && isValidCareerMilestone(incoming(), milestoneId);
+      allow update: if isValidId(milestoneId)
+        && isAdmin()
+        && isValidCareerMilestone(incoming(), milestoneId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'index', 'order', 'period', 'company', 'roleTh', 'roleEn',
+          'focus', 'summaryTh', 'summaryEn', 'highlightsTh', 'highlightsEn',
+          'isCurrent', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isValidId(milestoneId) && isAdmin();
+    }
+
+    // Private visitor inquiries (public create with strict defaults; admin-only read/update/delete)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isTokenAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidContactInquiry(incoming())
+        && incoming().status == 'new'
+        && !('adminNote' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidContactInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().name == existing().name
+        && incoming().message == existing().message
+        && incoming().lang == existing().lang
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Authorized admin directory (managed by bootstrapped owner only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isTokenAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isTokenAdmin();
+      allow create: if isValidId(adminId)
+        && isTokenAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isTokenAdmin();
+    }
+  }
+}

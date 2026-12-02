@@ -1,0 +1,10 @@
+node_modules/
+build/
+dist/
+coverage/
+private_uploads/
+public/.tmp_uploads/
+.DS_Store
+*.log
+.env*
+!.env.example
