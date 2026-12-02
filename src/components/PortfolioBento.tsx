@@ -10,7 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import {
+  GAMIFICATION_PLATFORM_PROJECT,
   Lang,
+  OMNICHANNEL_WORKFLOW_PROJECT,
   PortfolioCategory,
   PortfolioProject,
 } from '../data/portfolioData';
@@ -300,10 +302,25 @@ export function PortfolioBento({
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
 
-  const filteredProjects =
+  let allProjects = projects;
+  if (!allProjects.some((p) => p.id === OMNICHANNEL_WORKFLOW_PROJECT.id)) {
+    allProjects = [...allProjects, OMNICHANNEL_WORKFLOW_PROJECT];
+  }
+  if (!allProjects.some((p) => p.id === GAMIFICATION_PLATFORM_PROJECT.id)) {
+    allProjects = [...allProjects, GAMIFICATION_PLATFORM_PROJECT];
+  }
+
+  const getBottomSortOrder = (id: string) => {
+    if (id === OMNICHANNEL_WORKFLOW_PROJECT.id) return 1;
+    if (id === GAMIFICATION_PLATFORM_PROJECT.id) return 2;
+    return 0;
+  };
+
+  const filteredProjects = (
     activeCategory === 'all'
-      ? projects
-      : projects.filter((item) => item.category === activeCategory);
+      ? allProjects
+      : allProjects.filter((item) => item.category === activeCategory)
+  ).sort((a, b) => getBottomSortOrder(a.id) - getBottomSortOrder(b.id));
 
   useEffect(() => {
     setActiveSlideIndex(0);
@@ -336,7 +353,7 @@ export function PortfolioBento({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-slate-200">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#EA580C]">
-              {lang === 'th' ? 'แฟ้มสะสมผลงานจริง 01 – 08' : 'Selected Visual Case Studies 01 – 08'}
+              {lang === 'th' ? 'แฟ้มสะสมผลงานจริง 01 – 10' : 'Selected Visual Case Studies 01 – 10'}
             </p>
             <h2
               className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0B1221]"

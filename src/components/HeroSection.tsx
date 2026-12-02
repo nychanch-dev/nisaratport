@@ -80,6 +80,7 @@ export function HeroSection({ lang, setLang, profile, onOpenFeaturedWork }: Hero
 
   const marqueeItems = [
     '0-to-1 Product Architecture',
+    'Business Workflow & UI Mockup',
     'Market Research & GTM Battlecards',
     'Custom AppSheet CRM',
     'Enterprise B2B Sales',
@@ -99,7 +100,10 @@ export function HeroSection({ lang, setLang, profile, onOpenFeaturedWork }: Hero
               {profile.location[lang]}
             </span>
             <span aria-hidden="true">·</span>
-            <span>{profile.role[lang]}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B1221]">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+              <span>Open to New Opportunities</span>
+            </span>
           </div>
 
           <div

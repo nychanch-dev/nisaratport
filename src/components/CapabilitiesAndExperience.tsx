@@ -46,12 +46,12 @@ export function CapabilitiesAndExperience({
               style={{ textWrap: 'balance' }}
             >
               {lang === 'th'
-                ? 'มากกว่างานขายแบบเดิม — ลงมือสร้างตั้งแต่โครงสร้างสินค้าจนถึงวันเปิดตัว'
+                ? 'มากกว่างานขายแบบเดิม: ลงมือสร้างตั้งแต่โครงสร้างสินค้าจนถึงวันเปิดตัว'
                 : 'Beyond Traditional Sales Execution'}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
             {DIFFERENTIATORS.map((item, idx) => (
               <motion.div
                 key={item.id}
@@ -63,7 +63,13 @@ export function CapabilitiesAndExperience({
                   delay: idx * 0.06,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="group rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-1"
+                className={`group rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-1 ${
+                  idx < 3
+                    ? 'lg:col-span-2'
+                    : idx === 3
+                      ? 'lg:col-span-3'
+                      : 'md:col-span-2 lg:col-span-3'
+                }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">

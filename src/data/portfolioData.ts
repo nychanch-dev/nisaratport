@@ -73,7 +73,7 @@ export const PROFILE = {
   },
   lead: {
     th: 'ประสบการณ์กว่า 16 ปีในสายงานขายเชิงกลยุทธ์ และ 7 ปีในกลุ่มเทคโนโลยี CX, AI และ SaaS ผสานทักษะตั้งแต่การออกแบบผลิตภัณฑ์ สร้างระบบ AppSheet CRM งานแบรนดิ้ง ไปจนถึงการปิดดีลระดับองค์กรแบบครบวงจร',
-    en: '16+ years leading commercial growth and 7+ years specializing in CX, AI, and SaaS—combining 0-to-1 product architecture, custom AppSheet CRM engineering, brand design, and enterprise deal closing.',
+    en: '16+ years leading commercial growth and 7+ years specializing in CX, AI, and SaaS: combining 0-to-1 product architecture, custom AppSheet CRM engineering, brand design, and enterprise deal closing.',
   },
   location: {
     th: 'กรุงเทพมหานคร, ประเทศไทย',
@@ -189,7 +189,240 @@ export const DIFFERENTIATORS: Differentiator[] = [
       en: '100% Self-Sourced Pipeline',
     },
   },
+  {
+    id: 'workflow-ui-mockup',
+    index: '05',
+    title: {
+      th: 'Business Workflow Design & UI Mockup',
+      en: 'Business Workflow Design & UI Mockup',
+    },
+    description: {
+      th: 'ออกแบบสถาปัตยกรรมเวิร์กโฟลว์การทำงานจริงจาก Pain Point ทางธุรกิจอย่างครบวงจร ทั้งการแปลงตรรกะระบบเป็นภาพ Mockup ด้วยเครื่องมือ AI และประสานงานร่วมกับนักพัฒนาในการปรับแต่งโค้ดใช้งานจริง',
+      en: 'Independently architecting end-to-end operational workflows from real business pain points, translating logic into visual mockups via AI tools and collaborating with developers on technical execution.',
+    },
+    metric: {
+      th: 'Self-Initiated R&D · End-to-End ERP',
+      en: 'Self-Initiated R&D · End-to-End ERP',
+    },
+  },
 ];
+
+export const OMNICHANNEL_WORKFLOW_PROJECT: PortfolioProject = {
+  id: 'omnichannel-erp-workflow',
+  index: '09',
+  category: 'product',
+  categoryLabel: {
+    th: 'Original Workflow Design • AI UI Mockup • Self-Initiated R&D',
+    en: 'Original Workflow Design • AI UI Mockup • Self-Initiated R&D',
+  },
+  client: 'Self-Initiated R&D',
+  year: '2026',
+  title: {
+    th: 'End-to-End B2B/B2C Omnichannel Commerce & ERP Workflow',
+    en: 'End-to-End B2B/B2C Omnichannel Commerce & ERP Workflow',
+  },
+  summary: {
+    th: 'ริเริ่มคิดค้นและออกแบบสถาปัตยกรรมเวิร์กโฟลว์ธุรกิจแบบครบวงจรเพื่อแก้ปัญหาคอขวดในการปฏิบัติงานจริง ครอบคลุมหน้าร้านออนไลน์ B2B/B2C, ระบบขายหน้าร้าน POS, ไปป์ไลน์ลูกค้าองค์กร B2B, คลังสินค้าหลายช่องทาง, การจัดซื้อและใบสั่งซื้อ (PO), การจัดส่งและเอกสาร 100x150mm / Packing List, ระบบบัญชีและภาษีอัตโนมัติ (E-Tax และหัก ณ ที่จ่าย 50 ทวิ) รวมถึงการควบคุมสิทธิ์ตามบทบาท (RBAC) โดยใช้เครื่องมือ AI สร้าง UI Mockup จากตรรกะการทำงานที่ออกแบบเอง และร่วมมือกับนักพัฒนาในการปรับแต่งโค้ด',
+    en: 'Independently conceptualized and designed end-to-end business workflows to solve real operational bottlenecks, covering B2B/B2C e-commerce storefronts, POS terminals, B2B corporate lead pipelines, multi-channel inventory, procurement & POs, courier fulfillment (100x150mm shipping labels & packing lists), accounting/tax automation (E-Tax & WHT 50 Tawi), and role-based access control (RBAC). Used AI tools to generate visual UI mockups from my workflow logic and collaborated with a developer for code refinement.',
+  },
+  impact: {
+    th: '12 หน้าจอเวิร์กโฟลว์ครบวงจร · Storefront, POS, CRM, คลัง, PO, จัดส่ง, E-Tax, 50 ทวิ และ RBAC',
+    en: '12 End-to-End Screens · Storefront, POS, CRM, Inventory, PO, Shipping, E-Tax & RBAC',
+  },
+  coverImage: '/assets/workflow/01_storefront.png',
+  images: [
+    {
+      src: '/assets/workflow/01_storefront.png',
+      caption: {
+        th: 'หน้าร้านออนไลน์ (B2B & B2C): รองรับทั้งลูกค้าบุคคลและคำสั่งซื้อองค์กร เชื่อมสต็อก ERP แบบเรียลไทม์พร้อมออกใบกำกับภาษี E-Tax อัตโนมัติ',
+        en: 'Customer Storefront (B2B & B2C): Supports individual and corporate orders with real-time ERP inventory sync and automated E-Tax invoicing.',
+      },
+    },
+    {
+      src: '/assets/workflow/02_dashboard.png',
+      caption: {
+        th: 'แดชบอร์ดผู้บริหาร: ภาพรวมรายได้ ต้นทุน กำไรสุทธิ และสัดส่วนยอดขายแยกตามช่องทาง (B2B องค์กร, POS หน้าร้าน, อีคอมเมิร์ซ) แบบเรียลไทม์',
+        en: 'Executive Dashboard: Real-time overview of revenue, costs, net profit, and channel distribution (B2B Corporate, POS, Online E-Commerce).',
+      },
+    },
+    {
+      src: '/assets/workflow/03_crm.png',
+      caption: {
+        th: 'ระบบ CRM ลูกค้าองค์กร (B2B): บริหาร Sales Pipeline พร้อมคาดการณ์รายได้ถ่วงน้ำหนัก ส่วนลดตามระดับองค์กร และติดตามระยะเวลาปิดดีล',
+        en: 'B2B Corporate CRM: Sales pipeline management featuring weighted revenue forecasting, custom tier discounts, and sales cycle tracking.',
+      },
+    },
+    {
+      src: '/assets/workflow/04_pos.png',
+      caption: {
+        th: 'ระบบขายหน้าร้าน Omnichannel POS: รองรับการขายปลีกและองค์กร เชื่อมตัดสต็อกคลังหลักทันทีพร้อมออกใบกำกับภาษีเต็มรูปแบบ',
+        en: 'Omnichannel POS Terminal: Retail & corporate point-of-sale synced with main inventory and full tax invoice generation.',
+      },
+    },
+    {
+      src: '/assets/workflow/05_accounting.png',
+      caption: {
+        th: 'เวิร์กโฟลว์บัญชีและภาษี: บันทึกค่าใช้จ่าย คำนวณภาษีซื้ออัตโนมัติ และออกหนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ) ครบจบในระบบ',
+        en: 'Accounting & Tax Workflow: Expense tracking with automated Input VAT calculation and Withholding Tax (50 Tawi) certificate generation.',
+      },
+    },
+    {
+      src: '/assets/workflow/06_rbac.png',
+      caption: {
+        th: 'ระบบจัดการพนักงานและสิทธิ์ (RBAC): กำหนดสิทธิ์เข้าถึงข้อมูลระดับโมดูลครอบคลุม 9 โมดูลหลักของ ERP เพื่อความปลอดภัยข้อมูลองค์กร',
+        en: 'Staff & Permission Control (RBAC): Granular role-based access governance across 9 ERP modules for organizational data security.',
+      },
+    },
+    {
+      src: '/assets/workflow/07_inventory.png',
+      caption: {
+        th: 'การควบคุมสต็อกหลายช่องทาง (WMS): จัดสรรสต็อกระหว่างคลังกลาง คลัง B2B หน้าร้าน POS และออนไลน์แบบเรียลไทม์ พร้อมแจ้งเตือนจุดสั่งซื้อซ้ำอัตโนมัติ',
+        en: 'Multi-Channel Inventory & Stock Control: Real-time stock pool allocation across Central, B2B Reserve, POS Retail, and E-Commerce with auto reorder alerts.',
+      },
+    },
+    {
+      src: '/assets/workflow/08_procurement.png',
+      caption: {
+        th: 'ระบบจัดซื้อและใบสั่งซื้อ (PO): คำนวณรายการสินค้าถึงจุดสั่งซื้ออัตโนมัติ ออก PO ถึงซัพพลายเออร์ และลงบัญชีเจ้าหนี้พร้อมภาษีซื้อ (Input VAT) ทันทีเมื่อรับของ',
+        en: 'Procurement, Purchase Orders (PO) & Suppliers: Auto-calculated reorder recommendations, vendor PO issuance, and automated AP & Input VAT posting.',
+      },
+    },
+    {
+      src: '/assets/workflow/09_shipping_rma.png',
+      caption: {
+        th: 'ระบบจัดส่ง ขนส่ง และเคลมสินค้า (RMA): เชื่อมต่อขนส่ง (DHL, Kerry, Flash) อัปเดตเลข Tracking แจ้งเตือนลูกค้าผ่าน LINE OA และสั่งพิมพ์ใบปะหน้า/ใบจัดส่งในจุดเดียว',
+        en: 'Shipping, Couriers & RMA Dispatch: Unified carrier tracking (DHL, Kerry, Flash), automated LINE OA alerts, and one-click label & packing generation.',
+      },
+    },
+    {
+      src: '/assets/workflow/10_shipping_label.png',
+      caption: {
+        th: 'พิมพ์ใบปะหน้าพัสดุ 100×150mm: สร้างบาร์โค้ดจัดส่ง ข้อมูลผู้ส่ง/ผู้รับองค์กร จำนวนกล่อง น้ำหนัก และเลขที่เอกสาร E-Tax อัตโนมัติพร้อมสั่งพิมพ์หรือ PDF',
+        en: '100×150mm Shipping Label Generation: Automated thermal dispatch labels with barcode, consignee details, carton weight, and linked E-Tax reference.',
+      },
+    },
+    {
+      src: '/assets/workflow/11_packing_list.png',
+      caption: {
+        th: 'ใบจัดเตรียมสินค้าและใบส่งของ (A4 Packing List): เอกสารตรวจนับ SKU ก่อนปล่อยรถขนส่ง ระบุจุดกระจายสินค้า ข้อมูลขนส่ง และช่องลงนามผู้ส่ง-ผู้รับครบถ้วน',
+        en: 'A4 Packing List & Delivery Note: Structured warehouse dispatch document featuring SKU QC checklists, freight metadata, and receiver sign-off.',
+      },
+    },
+    {
+      src: '/assets/workflow/12_etax_invoice.png',
+      caption: {
+        th: 'ใบกำกับภาษีและใบเสร็จรับเงินอิเล็กทรอนิกส์ (E-Tax Invoice): ออกเอกสาร B2B/B2C อัตโนมัติพร้อมเลขประจำตัวผู้เสียภาษี คำนวณ VAT 7% และลงบัญชี GL ทันที',
+        en: 'Automated E-Tax Invoice & Receipt: Instant electronic tax invoice output with buyer Tax ID, net payment terms, 7% VAT breakdown, and direct GL posting.',
+      },
+    },
+  ],
+  deliverables: [
+    {
+      label: { th: 'Workflow Architecture', en: 'Workflow Architecture' },
+      detail: {
+        th: 'ออกแบบตรรกะเชื่อมโยง Storefront, POS, CRM, คลัง-จัดซื้อ-จัดส่ง และระบบบัญชี-ภาษีแก้คอขวดจริง',
+        en: 'Architected unified Storefront, POS, CRM, WMS/PO, logistics & tax logic solving operational bottlenecks',
+      },
+    },
+    {
+      label: { th: 'AI UI Mockup', en: 'AI UI Mockup' },
+      detail: {
+        th: 'แปลง Flow การทำงานที่วางเองเป็นหน้าจอ UI Mockup และเอกสารระบบครบ 12 หน้าจอด้วยเครื่องมือ AI',
+        en: 'Translated workflow logic into 12 high-fidelity UI mockups & operational documents using AI tools',
+      },
+    },
+    {
+      label: { th: 'Dev Collaboration', en: 'Dev Collaboration' },
+      detail: {
+        th: 'ร่วมมือกับนักพัฒนาในการปรับแต่งโค้ด กฎภาษี E-Tax/50 ทวิ เอกสารจัดส่ง และสิทธิ์ RBAC 9 โมดูล',
+        en: 'Collaborated with a developer to refine implementation across E-Tax, WHT 50 Tawi, logistics & 9-module RBAC',
+      },
+    },
+  ],
+  gridSpan: 'featured',
+};
+
+export const GAMIFICATION_PLATFORM_PROJECT: PortfolioProject = {
+  id: 'digital-agency-gamification',
+  index: '10',
+  category: 'product',
+  categoryLabel: {
+    th: 'Website Design • Interactive Gamification • Self-Initiated R&D',
+    en: 'Website Design • Interactive Gamification • Self-Initiated R&D',
+  },
+  client: 'Self-Initiated R&D',
+  year: '2026',
+  title: {
+    th: 'Corporate Website Design, Admin CMS & Interactive Gamification',
+    en: 'Corporate Website Design, Admin CMS & Interactive Gamification',
+  },
+  summary: {
+    th: 'ริเริ่มออกแบบและสร้างต้นแบบเว็บไซต์องค์กรแบบครบวงจร ตั้งแต่หน้าแรก (Hero Section) ที่ใช้มาสคอต 3D และรองรับ 2 ภาษา (TH/EN), หน้าแสดงบริการแบบการ์ดโต้ตอบ, ระบบหลังบ้านเว็บไซต์ (Admin CMS) สำหรับดูสถิติผู้เข้าชมและจัดการ Lead ไปจนถึงฟีเจอร์จำลอง Gamification สุ่มรับสิทธิพิเศษบนหน้าเว็บเพื่อดึงดูดและเก็บข้อมูลลูกค้าเป้าหมาย',
+    en: 'Independently conceptualized and designed a full corporate website prototype, featuring a bilingual (TH/EN) 3D mascot Hero section, interactive expandable service cards, a built-in Website Admin CMS for visitor analytics and callback lead management, and an interactive Gamification spin-to-win web campaign.',
+  },
+  impact: {
+    th: 'เว็บไซต์ 2 ภาษา · หน้าแรก Hero, การ์ดบริการ, เว็บแอดมิน CMS และจำลอง Gamification',
+    en: 'Bilingual Website · Landing Hero, Service Deck, Admin CMS & Web Gamification',
+  },
+  coverImage: '/assets/gamification/01_hero.png',
+  coverType: 'image',
+  images: [
+    {
+      src: '/assets/gamification/01_hero.png',
+      caption: {
+        th: 'หน้าแรกเว็บไซต์ (Landing Hero): ออกแบบหน้าเว็บองค์กรสองภาษา (TH/EN) พร้อมมาสคอต 3D แถบเมนูนำทาง และสรุป 3 กลุ่มบริการหลักบนหน้าแรกอย่างชัดเจน',
+        en: 'Website Landing Hero: Bilingual (TH/EN) corporate website header and hero section featuring 3D mascot storytelling and 3 core service highlights.',
+      },
+    },
+    {
+      src: '/assets/gamification/02_services_cards.png',
+      caption: {
+        th: 'หน้าแสดงบริการบนเว็บไซต์ (Interactive Service Cards): การ์ดแสดงรายละเอียดบริการแบบขยายเมื่อเลือก/ชี้เมาส์ พร้อมตัวกรองหมวดหมู่สำหรับเว็บไซต์ แอป และระบบธุรกิจ',
+        en: 'Interactive Website Service Section: Filterable, expandable service cards allowing visitors to inspect Web, Mobile App, UX/UI, ERP, and CRM offerings directly on the page.',
+      },
+    },
+    {
+      src: '/assets/gamification/03_admin_portal.png',
+      caption: {
+        th: 'ระบบหลังบ้านเว็บไซต์ (Website CMS & Analytics Portal): จัดการเนื้อหาหน้าเว็บ (Services CMS, Site & SEO) ดูสถิติผู้เข้าชม Callback Leads และข้อมูลแคมเปญ Gamification พร้อม Export CSV',
+        en: 'Website Admin CMS & Analytics Portal: Integrated backend dashboard for managing website content, SEO settings, visitor analytics, callback leads, and gamification records.',
+      },
+    },
+    {
+      src: '/assets/gamification/04_gamification.mp4',
+      type: 'video',
+      poster: '/assets/gamification/04_gamification.jpg',
+      caption: {
+        th: 'จำลอง Gamification บนหน้าเว็บไซต์ (วิดีโอสาธิต): เกมสุ่มรับสิทธิพิเศษบนหน้าเว็บเพื่อกระตุ้นการมีส่วนร่วม เชื่อมสู่ฟอร์มกรอกข้อมูลขอรับสิทธิ์และบันทึกลงระบบหลังบ้านทันที',
+        en: 'Web Gamification Campaign Simulation (Video Demo): Interactive spin-to-win web mini-game engaging website visitors and capturing corporate lead voucher claims.',
+      },
+    },
+  ],
+  deliverables: [
+    {
+      label: { th: 'Website UX/UI Design', en: 'Website UX/UI Design' },
+      detail: {
+        th: 'ออกแบบโครงสร้างหน้าเว็บไซต์สองภาษา หน้าแรก Hero และการ์ดบริการแบบโต้ตอบ',
+        en: 'Designed bilingual website UI, 3D mascot Hero layout & interactive service card deck',
+      },
+    },
+    {
+      label: { th: 'Web Gamification', en: 'Web Gamification' },
+      detail: {
+        th: 'จำลองเกมสุ่มรับรางวัลบนหน้าเว็บไซต์เชื่อมฟอร์มเก็บ Lead และออกโค้ดโปรโมชัน',
+        en: 'Simulated spin-to-win web game converting visitors into qualified corporate leads',
+      },
+    },
+    {
+      label: { th: 'Website CMS Backend', en: 'Website CMS Backend' },
+      detail: {
+        th: 'วางระบบหลังบ้านเว็บไซต์เพื่อแก้ไขคอนเทนต์ SEO และดูสถิติผู้เข้าชมพร้อมส่งออก CSV',
+        en: 'Structured web admin CMS for live site editing, SEO, analytics & CSV lead exports',
+      },
+    },
+  ],
+  gridSpan: 'standard',
+};
 
 export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
   {
@@ -375,22 +608,22 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
       {
         src: '/assets/aistudio/1796126730044_d2521dcd.jpg',
         caption: {
-          th: 'EC VisionMark Dashboard Workflow & AI Analytics — ผังการทำงาน 6 ขั้นตอนตั้งแต่ Data Capture จนถึงระบบ API เชื่อม POS/CRM (Update by: Ice)',
-          en: 'EC VisionMark Dashboard Workflow & AI Analytics — 6-stage product architecture from camera capture to conversion funnel & API integration (Update by: Ice)',
+          th: 'EC VisionMark Dashboard Workflow & AI Analytics: ผังการทำงาน 6 ขั้นตอนตั้งแต่ Data Capture จนถึงระบบ API เชื่อม POS/CRM (Update by: Ice)',
+          en: 'EC VisionMark Dashboard Workflow & AI Analytics: 6-stage product architecture from camera capture to conversion funnel & API integration (Update by: Ice)',
         },
       },
       {
         src: '/assets/aistudio/1796125650788_98c943ff.jpg',
         caption: {
-          th: 'EC AI-HR Intermediate Dashboard (Starter) — ผังโครงสร้างสิทธิ์การใช้งานและข้อจำกัดแพ็กเกจ (Disabled Features, Attendance, Leave & OT, Payroll, AI Assistant Token Quota)',
-          en: 'EC AI-HR Intermediate Dashboard (Starter) — System function & usage restriction specification across Attendance, Leave/OT, Payroll & AI Assistant quota',
+          th: 'EC AI-HR Intermediate Dashboard (Starter): ผังโครงสร้างสิทธิ์การใช้งานและข้อจำกัดแพ็กเกจ (Disabled Features, Attendance, Leave & OT, Payroll, AI Assistant Token Quota)',
+          en: 'EC AI-HR Intermediate Dashboard (Starter): System function & usage restriction specification across Attendance, Leave/OT, Payroll & AI Assistant quota',
         },
       },
       {
         src: '/assets/aistudio/1796128199292_6635e495.jpg',
         caption: {
-          th: 'EC AI-HR UAT & UX Optimization Workflow — กระบวนการทดสอบระบบ Pre-Demo, แก้ปัญหา Onboarding & Navigation Latency, ซ่อน Debug Logs และตรวจสอบ GPS/TH-EN ก่อนส่งทีมขาย (Update by: Ice)',
-          en: 'EC AI-HR UAT & UX Optimization Workflow — 6-step pre-demo QA, onboarding flow & latency resolution, debug hygiene, and engineering handoff (Update by: Ice)',
+          th: 'EC AI-HR UAT & UX Optimization Workflow: กระบวนการทดสอบระบบ Pre-Demo, แก้ปัญหา Onboarding & Navigation Latency, ซ่อน Debug Logs และตรวจสอบ GPS/TH-EN ก่อนส่งทีมขาย (Update by: Ice)',
+          en: 'EC AI-HR UAT & UX Optimization Workflow: 6-step pre-demo QA, onboarding flow & latency resolution, debug hygiene, and engineering handoff (Update by: Ice)',
         },
       },
       {
@@ -601,8 +834,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
       {
         src: '/assets/aistudio/1796125925006_f09c8389.jpg',
         caption: {
-          th: 'EC AI-HR Pricing & Packaging Architecture — โครงสร้างแพ็กเกจ 3 ระดับ: Starter (ไม่เกิน 20 คน), Growth (ไม่เกิน 50 คน), Professional (ไม่เกิน 100 คน) พร้อมตารางเทียบฟีเจอร์ E-Payroll, Analytics, AI Assistant และ API Access',
-          en: 'EC AI-HR Pricing & Packaging Architecture — 3-Tier Subscription Plans (Starter, Growth & Professional) scaled by headcount and capability tiers',
+          th: 'EC AI-HR Pricing & Packaging Architecture: โครงสร้างแพ็กเกจ 3 ระดับ: Starter (ไม่เกิน 20 คน), Growth (ไม่เกิน 50 คน), Professional (ไม่เกิน 100 คน) พร้อมตารางเทียบฟีเจอร์ E-Payroll, Analytics, AI Assistant และ API Access',
+          en: 'EC AI-HR Pricing & Packaging Architecture: 3-Tier Subscription Plans (Starter, Growth & Professional) scaled by headcount and capability tiers',
         },
       },
     ],
@@ -672,8 +905,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
       {
         src: '/assets/aistudio/1796126475055_7afe2417.jpg',
         caption: {
-          th: 'EC VisionMark Pricing & Packaging Architecture — โครงสร้างแพ็กเกจ SaaS รายปี (Tier S–XL), แพ็กเกจเช่าระยะสั้น Event & Exhibition (Express–Mega) และกลยุทธ์ Upsell Premium AI Add-Ons (Vehicle & Parking, Smart Inventory, Dynamic DOOH, System API)',
-          en: 'EC VisionMark Pricing & Packaging Architecture — GTM Subscription Tiers (S–XL), Event & Exhibition Rental (Express–Mega), and Premium AI Add-Ons upsell strategy',
+          th: 'EC VisionMark Pricing & Packaging Architecture: โครงสร้างแพ็กเกจ SaaS รายปี (Tier S–XL), แพ็กเกจเช่าระยะสั้น Event & Exhibition (Express–Mega) และกลยุทธ์ Upsell Premium AI Add-Ons (Vehicle & Parking, Smart Inventory, Dynamic DOOH, System API)',
+          en: 'EC VisionMark Pricing & Packaging Architecture: GTM Subscription Tiers (S–XL), Event & Exhibition Rental (Express–Mega), and Premium AI Add-Ons upsell strategy',
         },
       },
     ],
@@ -733,8 +966,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
         type: 'video',
         poster: '/assets/videos/reel_01.jpg',
         caption: {
-          th: 'EC VisionMark AI Smart Physical Space — วิดีโอพรีเซนเตอร์สาธิตระบบวิเคราะห์ค้าปลีกแบบ Real-time',
-          en: 'EC VisionMark AI Smart Physical Space — Presenter & holographic retail analytics demo',
+          th: 'EC VisionMark AI Smart Physical Space: วิดีโอพรีเซนเตอร์สาธิตระบบวิเคราะห์ค้าปลีกแบบ Real-time',
+          en: 'EC VisionMark AI Smart Physical Space: Presenter & holographic retail analytics demo',
         },
       },
       {
@@ -742,8 +975,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
         type: 'video',
         poster: '/assets/videos/reel_02.jpg',
         caption: {
-          th: 'EC AI-HR Office Comedy Reel — คลิปสั้นเล่าเรื่องงาน HR ล้นมือและวิธีแก้ด้วย LINE OA',
-          en: 'EC AI-HR Office Comedy Reel — Short-form skit solving payroll & HR overload',
+          th: 'EC AI-HR Office Comedy Reel: คลิปสั้นเล่าเรื่องงาน HR ล้นมือและวิธีแก้ด้วย LINE OA',
+          en: 'EC AI-HR Office Comedy Reel: Short-form skit solving payroll & HR overload',
         },
       },
       {
@@ -751,8 +984,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
         type: 'video',
         poster: '/assets/videos/reel_03.jpg',
         caption: {
-          th: 'EC VisionMark Mall & DOOH Analytics — วิดีโอโชว์ระบบป้ายอัจฉริยะ Heatmap และแจ้งเตือนสต็อก',
-          en: 'EC VisionMark Mall & DOOH Analytics — Smart signage targeting, heatmap & stock alert reel',
+          th: 'EC VisionMark Mall & DOOH Analytics: วิดีโอโชว์ระบบป้ายอัจฉริยะ Heatmap และแจ้งเตือนสต็อก',
+          en: 'EC VisionMark Mall & DOOH Analytics: Smart signage targeting, heatmap & stock alert reel',
         },
       },
       {
@@ -760,8 +993,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
         type: 'video',
         poster: '/assets/videos/reel_04.jpg',
         caption: {
-          th: 'EC AI-HR Pain-Point Video — คลิปเล่าปัญหาหาแฟ้มเอกสารและตามลายเซ็นก่อนเปลี่ยนสู่ AI',
-          en: 'EC AI-HR Pain-Point Video — Storytelling reel dramatizing manual HR paperwork',
+          th: 'EC AI-HR Pain-Point Video: คลิปเล่าปัญหาหาแฟ้มเอกสารและตามลายเซ็นก่อนเปลี่ยนสู่ AI',
+          en: 'EC AI-HR Pain-Point Video: Storytelling reel dramatizing manual HR paperwork',
         },
       },
       {
@@ -769,8 +1002,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
         type: 'video',
         poster: '/assets/videos/reel_05.jpg',
         caption: {
-          th: 'EC AI-HR Vertical TikTok & Reels Teaser — คลิปแนวตั้งโชว์การ์ดอนุมัติลางานบน LINE OA',
-          en: 'EC AI-HR Vertical TikTok & Reels Teaser — Mobile-first LINE leave approval workflow',
+          th: 'EC AI-HR Vertical TikTok & Reels Teaser: คลิปแนวตั้งโชว์การ์ดอนุมัติลางานบน LINE OA',
+          en: 'EC AI-HR Vertical TikTok & Reels Teaser: Mobile-first LINE leave approval workflow',
         },
       },
       {
@@ -778,8 +1011,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
         type: 'video',
         poster: '/assets/videos/reel_06.jpg',
         caption: {
-          th: 'eCloudTec Grand Product Launch BITEC Bangna — วิดีโอลูปเปิดงานเปิดตัว EC VisionMark & EC AI-HR',
-          en: 'eCloudTec Grand Product Launch BITEC Bangna — Exhibition display loop for Nov 30 launch',
+          th: 'eCloudTec Grand Product Launch BITEC Bangna: วิดีโอลูปเปิดงานเปิดตัว EC VisionMark & EC AI-HR',
+          en: 'eCloudTec Grand Product Launch BITEC Bangna: Exhibition display loop for Nov 30 launch',
         },
       },
     ],
@@ -835,8 +1068,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
       {
         src: '/assets/aistudio/1796129024463_4453dc93.jpg',
         caption: {
-          th: 'EC AI-HR Market Research & Competitive Strategy — วิเคราะห์ Pain Points คู่แข่ง (Group A & B), 5 จุดแข็งหลัก (Fixed-Rate Pricing, 100% LINE Adoption, AI Analytics, Automation, Open API) และ GTM Battlecards (Update by: Ice)',
-          en: 'EC AI-HR Market Research & Competitive Strategy — Competitor pain-point audit, 5 strategic differentiators, and Sales Enablement GTM Battlecards (Update by: Ice)',
+          th: 'EC AI-HR Market Research & Competitive Strategy: วิเคราะห์ Pain Points คู่แข่ง (Group A & B), 5 จุดแข็งหลัก (Fixed-Rate Pricing, 100% LINE Adoption, AI Analytics, Automation, Open API) และ GTM Battlecards (Update by: Ice)',
+          en: 'EC AI-HR Market Research & Competitive Strategy: Competitor pain-point audit, 5 strategic differentiators, and Sales Enablement GTM Battlecards (Update by: Ice)',
         },
       },
     ],
@@ -865,6 +1098,8 @@ export const PORTFOLIO_SHOWCASES: PortfolioProject[] = [
     ],
     gridSpan: 'standard',
   },
+  OMNICHANNEL_WORKFLOW_PROJECT,
+  GAMIFICATION_PLATFORM_PROJECT,
 ];
 
 export const CAREER_TIMELINE: CareerMilestone[] = [

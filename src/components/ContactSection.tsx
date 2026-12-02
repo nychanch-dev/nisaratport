@@ -312,10 +312,9 @@ export function ContactSection({ lang, profile, onOpenAdmin }: ContactSectionPro
                   ? 'พร้อมขับเคลื่อนการเติบโตทางธุรกิจและสร้างโซลูชันใหม่ร่วมกับทีมของคุณ'
                   : 'Let’s Build Commercial Growth & 0-to-1 Products Together'}
               </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-                {lang === 'th'
-                  ? 'ติดต่อสอบถามโอกาสการทำงาน ตำแหน่ง Sales Account Manager / Business Development หรือโปรเจกต์ที่ปรึกษาด้าน B2B SaaS, CX และ AI'
-                  : 'Available for Sales Account Manager, Business Development leadership, and strategic B2B SaaS, CX & AI consulting.'}
+              <p className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-slate-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+                <span>Open to New Opportunities</span>
               </p>
             </div>
 

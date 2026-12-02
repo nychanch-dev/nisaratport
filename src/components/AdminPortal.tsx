@@ -1936,8 +1936,8 @@ export function AdminPortal({
                   <p className="text-sm text-slate-600">
                     {cloudProjects.length === 0
                       ? lang === 'th'
-                        ? 'แสดงผลงานต้นฉบับทั้ง 8 รายการ — กด "แก้ไข" ที่รายการที่ 07 เพื่ออัปโหลดคลิปหรือวางลิงก์วิดีโอได้ทันที'
-                        : 'Showing all 8 built-in works — click Edit on 07 to upload video clips or link URLs right away.'
+                        ? 'แสดงผลงานต้นฉบับทั้งหมด · กด "แก้ไข" ที่รายการที่ 07 เพื่ออัปโหลดคลิปหรือวางลิงก์วิดีโอได้ทันที'
+                        : 'Showing built-in works. Click Edit on 07 to upload video clips or link URLs right away.'
                       : lang === 'th'
                         ? `มีผลงานบน Cloud ทั้งหมด ${cloudProjects.length} รายการ`
                         : `${cloudProjects.length} projects managed in Firestore`}
@@ -2742,8 +2742,8 @@ export function AdminPortal({
                                   {isMissingDefaultReel && (
                                     <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5">
                                       {lang === 'th'
-                                        ? 'ไฟล์เดิมหายจากการ Remix — กดอัปโหลดไฟล์ใหม่หรือวางลิงก์แทนได้'
-                                        : 'Missing remixed file — upload new clip or paste URL'}
+                                        ? 'ไฟล์เดิมหายจากการ Remix: กดอัปโหลดไฟล์ใหม่หรือวางลิงก์แทนได้'
+                                        : 'Missing remixed file: upload new clip or paste URL'}
                                     </span>
                                   )}
                                 </div>
@@ -3316,7 +3316,7 @@ export function AdminPortal({
                             {m.index} · {m.period}
                           </p>
                           <p className="font-display font-bold text-sm text-[#0B1221] truncate">
-                            {m.company} — {m.role[lang]}
+                            {m.company} · {m.role[lang]}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
